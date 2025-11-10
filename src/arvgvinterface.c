@@ -92,6 +92,12 @@ arv_gv_discover_socket_list_new (void)
 		char *inet_broadcast_string;
 		GError *error = NULL;
 		gint buffer_size = ARV_GV_INTERFACE_DISCOVERY_SOCKET_BUFFER_SIZE;
+		if (strcmp(arv_network_interface_get_name(iface_iter->data), "virbr0") == 0) {
+			/* Skip virtual interfaces created by virtualization software */
+			arv_info_interface ("[GvDiscoverSocket::new] Skip interface %s", arv_network_interface_get_name(iface_iter->data));
+			g_free (discover_socket);
+			continue;
+		}
 		socket_address = g_socket_address_new_from_native (arv_network_interface_get_addr(iface_iter->data),
 									sizeof (struct sockaddr));
 		socket_broadcast = g_socket_address_new_from_native (arv_network_interface_get_broadaddr(iface_iter->data),
